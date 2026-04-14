@@ -1,0 +1,54 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(shopId) {
+      return isAuthenticated() && request.auth.uid == shopId;
+    }
+
+    function isValidShop(data) {
+      return data.keys().hasAll(['ownerName', 'shopName', 'phone', 'location', 'createdAt', 'subscriptionStatus']) &&
+             data.ownerName is string && data.shopName is string &&
+             data.subscriptionStatus in ['free', 'premium'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /shops/{shopId} {
+      allow read: if isOwner(shopId);
+      allow create: if isOwner(shopId) && isValidShop(request.resource.data);
+      allow update: if isOwner(shopId) && isValidShop(request.resource.data);
+      allow delete: if false; // Shops cannot be deleted via app
+      
+      match /products/{productId} {
+        allow read, write: if isOwner(shopId);
+      }
+      
+      match /transactions/{txId} {
+        allow read, create: if isOwner(shopId);
+        allow update, delete: if false; // Transactions are immutable
+      }
+      
+      match /suppliers/{supplierId} {
+        allow read, write: if isOwner(shopId);
+      }
+      
+      match /alerts/{alertId} {
+        allow read, write: if isOwner(shopId);
+      }
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

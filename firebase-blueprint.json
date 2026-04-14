@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "Shop": {
+      "title": "Shop",
+      "description": "Information about the shop and its owner.",
+      "type": "object",
+      "properties": {
+        "ownerName": { "type": "string", "description": "The name of the shop owner." },
+        "shopName": { "type": "string", "description": "The name of the shop." },
+        "phone": { "type": "string", "description": "The phone number of the shop owner." },
+        "location": { "type": "string", "description": "The location of the shop." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The time the shop was created." },
+        "subscriptionStatus": { "type": "string", "enum": ["free", "paid"], "description": "The subscription status of the shop." }
+      },
+      "required": ["ownerName", "shopName", "phone", "location", "createdAt", "subscriptionStatus"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "An item in the shop's inventory.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the product." },
+        "category": { "type": "string", "description": "The category of the product." },
+        "unit": { "type": "string", "description": "The unit of measurement for the product." },
+        "buyingPrice": { "type": "number", "description": "The price the shop pays for the product." },
+        "sellingPrice": { "type": "number", "description": "The price the shop sells the product for." },
+        "currentStock": { "type": "number", "description": "The current quantity of the product in stock." },
+        "lowStockThreshold": { "type": "number", "description": "The quantity at which a low stock alert is triggered." },
+        "criticalThreshold": { "type": "number", "description": "The quantity at which a critical stock alert is triggered." },
+        "supplierId": { "type": "string", "description": "The ID of the supplier for this product." },
+        "barcode": { "type": "string", "description": "The barcode of the product." },
+        "imageUrl": { "type": "string", "description": "The URL of an image of the product." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "The time the product was last updated." }
+      },
+      "required": ["name", "category", "unit", "buyingPrice", "sellingPrice", "currentStock", "lowStockThreshold", "criticalThreshold", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A record of a sale or a restock.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["sale", "restock"], "description": "The type of transaction." },
+        "productId": { "type": "string", "description": "The ID of the product involved in the transaction." },
+        "productName": { "type": "string", "description": "The name of the product involved in the transaction." },
+        "quantity": { "type": "number", "description": "The quantity of the product involved in the transaction." },
+        "unitPrice": { "type": "number", "description": "The price per unit of the product." },
+        "totalValue": { "type": "number", "description": "The total value of the transaction." },
+        "note": { "type": "string", "description": "An optional note about the transaction." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The time the transaction was created." }
+      },
+      "required": ["type", "productId", "productName", "quantity", "unitPrice", "totalValue", "createdAt"]
+    },
+    "Supplier": {
+      "title": "Supplier",
+      "description": "A contact for a supplier.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the supplier." },
+        "phone": { "type": "string", "description": "The phone number of the supplier." },
+        "category": { "type": "string", "description": "The category of products the supplier provides." },
+        "notes": { "type": "string", "description": "Optional notes about the supplier." }
+      },
+      "required": ["name", "phone", "category"]
+    },
+    "Alert": {
+      "title": "Alert",
+      "description": "A notification about low or critical stock levels.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "The ID of the product the alert is for." },
+        "productName": { "type": "string", "description": "The name of the product the alert is for." },
+        "alertType": { "type": "string", "enum": ["low", "critical"], "description": "The type of alert." },
+        "triggeredAt": { "type": "string", "format": "date-time", "description": "The time the alert was triggered." },
+        "resolved": { "type": "boolean", "description": "Whether the alert has been resolved." }
+      },
+      "required": ["productId", "productName", "alertType", "triggeredAt", "resolved"]
+    }
+  },
+  "firestore": {
+    "/shops/{shopId}": { "schema": "Shop", "description": "The root document for a shop." },
+    "/shops/{shopId}/products/{productId}": { "schema": "Product", "description": "The products in a shop's inventory." },
+    "/shops/{shopId}/transactions/{txId}": { "schema": "Transaction", "description": "The sales and restock transactions for a shop." },
+    "/shops/{shopId}/suppliers/{supplierId}": { "schema": "Supplier", "description": "The suppliers for a shop." },
+    "/shops/{shopId}/alerts/{alertId}": { "schema": "Alert", "description": "The stock alerts for a shop." }
+  }
+}

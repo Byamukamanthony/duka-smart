@@ -1,0 +1,7 @@
+{
+  "name": "Duka Smart",
+  "description": "Inventory and stock management tool for small shop owners in Uganda.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
